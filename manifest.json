@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "ChordFinder",
+  "version": "1.7.3",
+  "description": "Display real-time guitar chords for YouTube videos with multi-engine support - Your ultimate guitar learning companion",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "identity"
+  ],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "*://www.theaudiodb.com/*",
+    "*://musicbrainz.org/*",
+    "*://acousticbrainz.org/*",
+    "*://api.spotify.com/*",
+    "*://accounts.spotify.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": [
+        "scripts/dev-logger.js",
+        "libs/meyda.min.js",
+        "libs/essentia.js-core.js",
+        "libs/essentia-wasm.web.js",
+        "scripts/key-detection-api.js",
+        "scripts/key-aware-chord-filter.js",
+        "scripts/realtime-chord-engine.js",
+        "scripts/meyda-integration.js",
+        "scripts/essentia-integration.js",
+        "scripts/audio-engine-manager.js",
+        "scripts/debug-window.js",
+        "scripts/chord-display.js",
+        "scripts/youtube-integration.js",
+        "scripts/content.js"
+      ],
+      "css": [
+        "styles/overlay.css",
+        "styles/debug-window.css"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "background": {
+    "service_worker": "scripts/background.js"
+  },
+  "web_accessible_resources": [{
+    "resources": [
+      "assets/chord-diagrams/*",
+      "assets/icons/*",
+      "styles/*",
+      "libs/*.wasm"
+    ],
+    "matches": ["*://*.youtube.com/*"]
+  }],
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "ChordFinder - Guitar Chord Display",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "options_page": "options.html"
+}

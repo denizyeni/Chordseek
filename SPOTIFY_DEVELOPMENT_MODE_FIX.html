@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Spotify Development Mode Test</title>
+  <style>
+    body { font-family: monospace; background: #000; color: #0f0; padding: 20px; }
+    h2 { color: #0ff; }
+    .error { color: #f00; }
+    .success { color: #0f0; }
+    .warning { color: #ff0; }
+    pre { background: #111; padding: 10px; border: 1px solid #333; }
+  </style>
+</head>
+<body>
+  <h1>🔍 Spotify Development Mode - Track Features Test</h1>
+  
+  <h2>Theory:</h2>
+  <p>In Development Mode, Spotify might restrict the /audio-features endpoint.<br>
+  But we can work around this by:</p>
+  <ol>
+    <li>Requesting quota extension (proper solution)</li>
+    <li>Using a different endpoint that provides key data</li>
+    <li>Using Track object which includes audio_features in some responses</li>
+  </ol>
+
+  <h2>Solution: Request Extended Quota Mode</h2>
+  <ol>
+    <li>Go to: <a href="https://developer.spotify.com/dashboard" style="color:#0ff">https://developer.spotify.com/dashboard</a></li>
+    <li>Click on your app</li>
+    <li>Click "Settings"</li>
+    <li>Scroll to "Development Mode"</li>
+    <li>Click "<strong>Request Extension</strong>" or "<strong>Submit for Quota Extension</strong>"</li>
+    <li>Fill out the form explaining your use case</li>
+    <li>Wait for approval (usually 1-5 days)</li>
+  </ol>
+
+  <h2>Alternative: Use Web Playback SDK</h2>
+  <p>The Web Playback SDK might have access to track features even in development mode.</p>
+
+  <h2>Workaround for NOW:</h2>
+  <p class="warning">Since we can't change Spotify's restrictions, here are immediate options:</p>
+  
+  <div style="background:#222;padding:15px;margin:10px 0;border-left:4px solid #ff0">
+    <h3>Option 1: Use TheAudioDB API (Free, No Auth Required)</h3>
+    <pre>GET https://www.theaudiodb.com/api/v1/json/2/searchtrack.php?s=ARTIST&t=TITLE
+
+Response includes: strKey (musical key)</pre>
+    <p class="success">✅ Works immediately, no approval needed</p>
+    <p class="error">❌ Lower accuracy (~60%), community-curated data</p>
+  </div>
+
+  <div style="background:#222;padding:15px;margin:10px 0;border-left:4px solid #0f0">
+    <h3>Option 2: Request Spotify Quota Extension</h3>
+    <p>Submit your app for extended quota to unlock /audio-features</p>
+    <p class="success">✅ Best accuracy (95%+)</p>
+    <p class="warning">⏳ Takes 1-5 days for approval</p>
+  </div>
+
+  <div style="background:#222;padding:15px;margin:10px 0;border-left:4px solid #0ff">
+    <h3>Option 3: Hybrid Approach (RECOMMENDED)</h3>
+    <p>Use TheAudioDB as fallback when Spotify fails:</p>
+    <pre>1. Try Spotify /audio-features
+2. If 403 → Fall back to TheAudioDB
+3. Show user which source was used</pre>
+    <p class="success">✅ Works now + Better when Spotify approved</p>
+  </div>
+
+  <h2>📊 Current Status</h2>
+  <p>Your app can access:</p>
+  <ul class="success">
+    <li>✅ Authentication (Client Credentials)</li>
+    <li>✅ Search API</li>
+    <li>✅ Track Details</li>
+  </ul>
+  <p>Your app CANNOT access (Development Mode restriction):</p>
+  <ul class="error">
+    <li>❌ /audio-features</li>
+    <li>❌ /audio-analysis</li>
+    <li>❌ Other advanced endpoints</li>
+  </ul>
+
+  <h2>🔧 What to do NOW:</h2>
+  <ol>
+    <li><strong>Short term:</strong> Update extension to use TheAudioDB when Spotify fails (I'll implement this)</li>
+    <li><strong>Long term:</strong> Request Spotify quota extension for better accuracy</li>
+  </ol>
+
+  <button onclick="window.open('https://developer.spotify.com/dashboard', '_blank')" 
+          style="padding:15px;background:#1db954;color:#fff;border:none;font-size:16px;cursor:pointer;margin:20px 0">
+    🚀 Go to Spotify Dashboard → Request Extension
+  </button>
+
+</body>
+</html>

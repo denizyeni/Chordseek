@@ -1,0 +1,284 @@
+/* JAMBUDDY Overlay Styles - Real-time Chord Detection */
+
+.jambuddy-overlay {
+  position: fixed;
+  z-index: 2147483647 !important; /* Maximum z-index for visibility */
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.95), rgba(30, 30, 40, 0.98));
+  color: white;
+  border-radius: 20px;
+  padding: 28px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  box-shadow: 
+    0 16px 60px rgba(0, 255, 136, 0.35),
+    0 0 80px rgba(0, 255, 136, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 3px solid #00ff88;
+  min-width: 220px;
+  max-width: 320px;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  pointer-events: auto;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateZ(0); /* Hardware acceleration */
+  will-change: transform, opacity;
+}
+
+/* Real-time pulse animation - Enhanced */
+@keyframes jambuddy-pulse {
+  0% { 
+    box-shadow: 
+      0 16px 60px rgba(0, 255, 136, 0.35),
+      0 0 40px rgba(0, 255, 136, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: scale(1);
+  }
+  50% { 
+    box-shadow: 
+      0 20px 70px rgba(0, 255, 136, 0.65),
+      0 0 60px rgba(0, 255, 136, 0.9),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transform: scale(1.03);
+  }
+  100% { 
+    box-shadow: 
+      0 16px 60px rgba(0, 255, 136, 0.35),
+      0 0 40px rgba(0, 255, 136, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: scale(1);
+  }
+}
+
+/* Smooth slide-in animation */
+@keyframes jambuddy-slidein {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.realtime-pulse {
+  animation: jambuddy-pulse 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.jambuddy-overlay.visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+  pointer-events: auto;
+  display: block !important;
+  visibility: visible !important;
+  animation: jambuddy-slidein 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.jambuddy-overlay.paused {
+  opacity: 0.75;
+  border-color: #ffa500;
+  background: linear-gradient(135deg, rgba(40, 30, 20, 0.95), rgba(50, 40, 30, 0.98));
+}
+
+.jambuddy-overlay.chord-change {
+  border-color: #00ff88;
+  box-shadow: 
+    0 20px 80px rgba(0, 255, 136, 0.6),
+    0 0 100px rgba(0, 255, 136, 0.3);
+}
+
+/* Position variants */
+.jambuddy-overlay.position-bottom-right {
+  bottom: 100px;
+  right: 30px;
+}
+
+.jambuddy-overlay.position-bottom-left {
+  bottom: 100px;
+  left: 30px;
+}
+
+.jambuddy-overlay.position-top-right {
+  top: 100px;
+  right: 20px;
+}
+
+.jambuddy-overlay.position-top-left {
+  top: 80px;
+  left: 20px;
+}
+
+/* Chord name styling - Enhanced */
+.jambuddy-chord-name {
+  font-size: 42px;
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 16px;
+  color: #00ff88;
+  text-shadow: 
+    0 0 30px currentColor,
+    0 0 60px currentColor,
+    2px 2px 8px rgba(0, 0, 0, 0.7);
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 2px;
+  transition: all 0.3s cubic-bezier(0, 0, 0.2, 1);
+  /* Removed gradient text fill that was causing invisibility */
+  filter: drop-shadow(0 0 20px currentColor);
+}
+
+/* Chord diagram container - Enhanced */
+.jambuddy-chord-diagram {
+  width: 100%;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s ease;
+}
+
+.jambuddy-chord-diagram:hover {
+  background: rgba(0, 0, 0, 0.4);
+  border-color: rgba(0, 255, 136, 0.4);
+}
+
+/* Placeholder chord diagram */
+.chord-placeholder {
+  text-align: center;
+  color: #ccc;
+}
+
+.fretboard {
+  width: 60px;
+  height: 80px;
+  border: 2px solid #666;
+  border-radius: 4px;
+  margin: 0 auto 8px;
+  position: relative;
+  background: linear-gradient(to bottom, #444, #222);
+}
+
+.fret {
+  height: 18px;
+  border-bottom: 1px solid #666;
+  margin: 0 4px;
+}
+
+.fret:last-child {
+  border-bottom: none;
+}
+
+.chord-fingers {
+  font-size: 12px;
+  color: #00d9ff;
+  font-weight: bold;
+}
+
+/* Progress indicator - Enhanced with gradient */
+.jambuddy-progress {
+  height: 6px;
+  background: linear-gradient(90deg, #00d9ff, #00bfa5, #00ff88);
+  border-radius: 10px;
+  width: 0%;
+  transition: width 0.15s ease-out, box-shadow 0.3s;
+  margin-top: 12px;
+  box-shadow: 
+    0 0 20px currentColor,
+    inset 0 1px 3px rgba(255, 255, 255, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated shimmer effect for progress bar */
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: 200px 0;
+  }
+}
+
+.jambuddy-progress::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  background-size: 200px 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Error message styling */
+.error-message {
+  color: #ff4444;
+  font-size: 12px;
+  text-align: center;
+  padding: 10px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .jambuddy-overlay {
+    bottom: 60px;
+    right: 10px;
+    left: 10px;
+    max-width: none;
+    margin: 0 auto;
+  }
+  
+  .jambuddy-overlay.position-bottom-left,
+  .jambuddy-overlay.position-bottom-right {
+    left: 10px;
+    right: 10px;
+  }
+  
+  .jambuddy-chord-name {
+    font-size: 24px;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .jambuddy-overlay {
+    transition: none;
+  }
+  
+  .jambuddy-overlay.chord-change {
+    transform: none;
+  }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+  .jambuddy-overlay {
+    background: black;
+    border-color: white;
+    color: white;
+  }
+  
+  .jambuddy-chord-name {
+    color: white;
+  }
+  
+  .jambuddy-progress {
+    background: white;
+  }
+}

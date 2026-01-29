@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ChordFinder Settings</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      padding: 20px;
+      max-width: 700px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+    
+    h1 {
+      color: #00d9ff;
+      font-size: 32px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .subtitle {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+    
+    .section {
+      background: rgba(40, 40, 40, 0.8);
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(0, 217, 255, 0.2);
+      backdrop-filter: blur(10px);
+    }
+    
+    .section h2 {
+      font-size: 20px;
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: #00d9ff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .section-description {
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #b3b3b3;
+      font-size: 14px;
+    }
+    
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #404040;
+      border-radius: 6px;
+      background: #181818;
+      color: #e0e0e0;
+      font-size: 14px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #00d9ff;
+      background: #222;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #00d9ff 0%, #00bfa5 100%);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 24px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 217, 255, 0.3);
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 217, 255, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .status {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 16px;
+      display: none;
+      font-size: 14px;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .status.success {
+      background: rgba(0, 191, 165, 0.2);
+      border: 1px solid #00bfa5;
+      color: #00bfa5;
+    }
+    
+    .status.error {
+      background: rgba(255, 82, 82, 0.2);
+      border: 1px solid #ff5252;
+      color: #ff5252;
+    }
+    
+    .help {
+      background: rgba(0, 217, 255, 0.1);
+      border: 1px solid rgba(0, 217, 255, 0.3);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 13px;
+      color: #aaa;
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+    
+    .help strong {
+      color: #00d9ff;
+      display: block;
+      margin-bottom: 8px;
+    }
+    
+    .help ol {
+      margin: 8px 0;
+      padding-left: 20px;
+    }
+    
+    .help li {
+      margin-bottom: 6px;
+    }
+    
+    .help a {
+      color: #00d9ff;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .help a:hover {
+      text-decoration: underline;
+    }
+    
+    .badge {
+      display: inline-block;
+      background: rgba(0, 217, 255, 0.2);
+      color: #00d9ff;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    
+    .icon {
+      font-size: 24px;
+    }
+  </style>
+</head>
+<body>
+  <h1>
+    <span class="icon">🎸</span>
+    ChordFinder Settings
+  </h1>
+  <div class="subtitle">Configure API credentials for enhanced key detection</div>
+  
+  <div class="section">
+    <h2>
+      <span class="icon">🎵</span>
+      Spotify API Configuration
+      <span class="badge">95% Accuracy</span>
+    </h2>
+    <div class="section-description">
+      Spotify provides the most accurate key detection for music. Choose your preferred authentication method below.
+    </div>
+    
+    <!-- Setup Instructions - Prominent -->
+    <div style="background: rgba(255, 193, 7, 0.15); border: 2px solid #ffc107; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+      <h3 style="color: #ffc107; margin-top: 0; font-size: 16px;">⚠️ IMPORTANT: Setup Required First</h3>
+      <ol style="margin: 8px 0; padding-left: 20px; font-size: 13px; line-height: 1.8;">
+        <li>Go to <a href="https://developer.spotify.com/dashboard" target="_blank" style="color: #1DB954; font-weight: bold;">Spotify Developer Dashboard</a></li>
+        <li>Create a new app (name: "ChordFinder")</li>
+        <li><strong style="color: #ffc107;">CRITICAL:</strong> In app settings, add this <strong>Redirect URI</strong>:
+          <div style="margin: 8px 0; padding: 12px; background: rgba(0, 0, 0, 0.3); border-radius: 6px; font-family: monospace; font-size: 12px; word-break: break-all; position: relative;">
+            <div id="redirectUri" style="color: #00d9ff; user-select: all;">https://YOUR_EXTENSION_ID.chromiumapp.org/</div>
+            <button id="copyRedirectUri" style="position: absolute; top: 8px; right: 8px; padding: 6px 12px; font-size: 11px; background: #1DB954; color: white; border: none; border-radius: 4px; cursor: pointer;">
+              📋 Copy
+            </button>
+          </div>
+        </li>
+        <li>Copy your <strong>Client ID</strong> from the dashboard</li>
+        <li>Paste Client ID in the "Advanced" section below and click Save</li>
+        <li>Then click "🎵 Login with Spotify" button</li>
+      </ol>
+      <p style="margin: 12px 0 0 0; font-size: 12px; color: #ffc107;">
+        💡 <strong>Tip:</strong> The redirect URI MUST be added to your Spotify app or login will fail!
+      </p>
+    </div>
+    
+    <!-- Quick Login Option (Simple) -->
+    <div style="background: rgba(29, 185, 84, 0.1); border: 1px solid rgba(29, 185, 84, 0.3); border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+      <h3 style="color: #1DB954; margin-top: 0; font-size: 16px;">✨ Step 1: Save Client ID</h3>
+      <p style="margin: 8px 0; font-size: 13px; color: #aaa;">
+        First, save your Client ID in the Advanced section below, then come back and click this button.
+      </p>
+      <h3 style="color: #1DB954; margin-top: 16px; font-size: 16px;">✨ Step 2: Login with Spotify</h3>
+      <p style="margin: 8px 0; font-size: 13px; color: #aaa;">
+        One-click authentication using your Spotify account.
+      </p>
+      <button id="spotifyLoginBtn" style="background: linear-gradient(135deg, #1DB954 0%, #1ed760 100%); margin-top: 12px;">
+        🎵 Login with Spotify
+      </button>
+      <div id="loginStatus" class="status"></div>
+    </div>
+    
+    <!-- Manual Credentials Option (Advanced) -->
+    <details style="margin-top: 20px;" open>
+      <summary style="cursor: pointer; padding: 12px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; margin-bottom: 16px; font-weight: 600; color: #00bfa5;">
+        🔧 Advanced: Manual Credentials Entry
+      </summary>
+      
+      <label for="clientId">Client ID:</label>
+      <input type="text" id="clientId" placeholder="Enter your Spotify Client ID">
+      
+      <label for="clientSecret">Client Secret (Optional for OAuth):</label>
+      <input type="password" id="clientSecret" placeholder="Enter your Spotify Client Secret (only for manual auth)">
+      
+      <button id="saveBtn">💾 Save Credentials</button>
+      
+      <div id="status" class="status"></div>
+    </details>
+    
+    <div class="help" style="margin-top: 20px;">
+      <strong>❓ Troubleshooting:</strong>
+      <ul style="margin: 8px 0; padding-left: 20px; line-height: 1.8;">
+        <li><strong>"Authorization page could not be loaded"</strong> - Make sure you added the Redirect URI to your Spotify app settings</li>
+        <li><strong>"Please save Client ID first"</strong> - Enter your Client ID in the Advanced section and click Save before logging in</li>
+        <li><strong>Login popup closes immediately</strong> - Check that your Client ID is correct</li>
+        <li><strong>Still not working?</strong> - Use the Manual Credentials method instead (requires Client Secret)</li>
+      </ul>
+      <p style="margin-top: 12px;">
+        <strong>Why Spotify?</strong> Spotify's audio analysis API provides professional-grade key detection with 95%+ accuracy, 
+        far superior to free databases. Your credentials are stored locally and only used for key detection.
+      </p>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

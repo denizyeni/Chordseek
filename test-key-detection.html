@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Key Detection Test - ChordFinder</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+    
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 2.5em;
+    }
+    
+    .subtitle {
+      text-align: center;
+      opacity: 0.8;
+      margin-bottom: 30px;
+    }
+    
+    .input-group {
+      margin-bottom: 20px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    
+    input {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      box-sizing: border-box;
+    }
+    
+    button {
+      width: 100%;
+      padding: 15px;
+      background: #00d4ff;
+      color: #1a1a2e;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 20px;
+    }
+    
+    button:hover {
+      background: #00fff2;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+    }
+    
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    #result {
+      margin-top: 30px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      border-left: 4px solid #00d4ff;
+      display: none;
+    }
+    
+    #result.show {
+      display: block;
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .key-display {
+      font-size: 48px;
+      font-weight: bold;
+      text-align: center;
+      margin: 20px 0;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+    
+    .key-major {
+      color: #00ff88;
+    }
+    
+    .key-minor {
+      color: #ffd700;
+    }
+    
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .detail-item {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      border-radius: 8px;
+    }
+    
+    .detail-label {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-bottom: 5px;
+    }
+    
+    .detail-value {
+      font-size: 18px;
+      font-weight: bold;
+    }
+    
+    .error {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.2);
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #ff6b6b;
+    }
+    
+    .success {
+      color: #51cf66;
+    }
+    
+    pre {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      margin-top: 15px;
+    }
+    
+    .examples {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+    }
+    
+    .examples h3 {
+      margin-top: 0;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+    
+    .example-btn {
+      display: inline-block;
+      padding: 8px 15px;
+      margin: 5px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    
+    .example-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎸 Key Detection Test</h1>
+    <p class="subtitle">Test Spotify API integration for ChordFinder</p>
+    
+    <div class="input-group">
+      <label for="clientId">Spotify Client ID</label>
+      <input type="text" id="clientId" placeholder="Your Spotify Client ID">
+    </div>
+    
+    <div class="input-group">
+      <label for="clientSecret">Spotify Client Secret</label>
+      <input type="password" id="clientSecret" placeholder="Your Spotify Client Secret">
+    </div>
+    
+    <div class="input-group">
+      <label for="songTitle">Song Title</label>
+      <input type="text" id="songTitle" placeholder="e.g., Hey Jude" value="Hey Jude">
+    </div>
+    
+    <div class="input-group">
+      <label for="artist">Artist</label>
+      <input type="text" id="artist" placeholder="e.g., The Beatles" value="The Beatles">
+    </div>
+    
+    <div class="examples">
+      <h3>Quick Examples:</h3>
+      <span class="example-btn" onclick="setExample('Hey Jude', 'The Beatles')">Hey Jude - The Beatles</span>
+      <span class="example-btn" onclick="setExample('Bohemian Rhapsody', 'Queen')">Bohemian Rhapsody - Queen</span>
+      <span class="example-btn" onclick="setExample('Hotel California', 'Eagles')">Hotel California - Eagles</span>
+      <span class="example-btn" onclick="setExample('Sweet Child O Mine', 'Guns N Roses')">Sweet Child O' Mine - Guns N' Roses</span>
+      <span class="example-btn" onclick="setExample('Stairway to Heaven', 'Led Zeppelin')">Stairway to Heaven - Led Zeppelin</span>
+    </div>
+    
+    <button id="testBtn" onclick="testKeyDetection()">🔍 Detect Key</button>
+    
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function setExample(title, artist) {
+      document.getElementById('songTitle').value = title;
+      document.getElementById('artist').value = artist;
+    }
+
+    async function testKeyDetection() {
+      const clientId = document.getElementById('clientId').value.trim();
+      const clientSecret = document.getElementById('clientSecret').value.trim();
+      const songTitle = document.getElementById('songTitle').value.trim();
+      const artist = document.getElementById('artist').value.trim();
+      const resultDiv = document.getElementById('result');
+      const testBtn = document.getElementById('testBtn');
+
+      // Validation
+      if (!clientId || !clientSecret) {
+        resultDiv.innerHTML = '<div class="error">❌ Please enter both Client ID and Client Secret</div>';
+        resultDiv.classList.add('show');
+        return;
+      }
+
+      if (!songTitle || !artist) {
+        resultDiv.innerHTML = '<div class="error">❌ Please enter both song title and artist</div>';
+        resultDiv.classList.add('show');
+        return;
+      }
+
+      // Disable button during request
+      testBtn.disabled = true;
+      testBtn.textContent = '🔄 Detecting...';
+      resultDiv.innerHTML = '<div style="text-align: center;">⏳ Fetching key information from Spotify...</div>';
+      resultDiv.classList.add('show');
+
+      try {
+        // Step 1: Get Access Token
+        console.log('🔐 Requesting Spotify access token...');
+        const authString = btoa(`${clientId}:${clientSecret}`);
+        
+        const tokenResponse = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Basic ${authString}`,
+            'Content-Type': 'application/x-www-form-urlencoded'
+          },
+          body: 'grant_type=client_credentials'
+        });
+
+        if (!tokenResponse.ok) {
+          throw new Error(`Authentication failed: ${tokenResponse.status} ${tokenResponse.statusText}`);
+        }
+
+        const tokenData = await tokenResponse.json();
+        const accessToken = tokenData.access_token;
+        console.log('✅ Access token obtained');
+
+        // Step 2: Search for Track
+        console.log(`🔍 Searching for "${songTitle}" by "${artist}"...`);
+        const searchQuery = `track:${encodeURIComponent(songTitle)} artist:${encodeURIComponent(artist)}`;
+        const searchUrl = `https://api.spotify.com/v1/search?q=${searchQuery}&type=track&limit=1`;
+
+        const searchResponse = await fetch(searchUrl, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Accept': 'application/json'
+          }
+        });
+
+        if (!searchResponse.ok) {
+          throw new Error(`Search failed: ${searchResponse.status} ${searchResponse.statusText}`);
+        }
+
+        const searchData = await searchResponse.json();
+
+        if (!searchData.tracks || searchData.tracks.items.length === 0) {
+          throw new Error('Song not found on Spotify');
+        }
+
+        const track = searchData.tracks.items[0];
+        console.log('✅ Track found:', track.name);
+
+        // Step 3: Get Audio Features
+        console.log('🎼 Fetching audio features...');
+        const featuresUrl = `https://api.spotify.com/v1/audio-features/${track.id}`;
+
+        const featuresResponse = await fetch(featuresUrl, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Accept': 'application/json'
+          }
+        });
+
+        console.log('📡 Features response status:', featuresResponse.status);
+        console.log('📡 Features response headers:', [...featuresResponse.headers.entries()]);
+
+        if (!featuresResponse.ok) {
+          const errorText = await featuresResponse.text();
+          console.error('❌ Features error response:', errorText);
+          
+          // Try to parse error as JSON
+          let errorMsg = `Features request failed: ${featuresResponse.status} ${featuresResponse.statusText}`;
+          try {
+            const errorJson = JSON.parse(errorText);
+            if (errorJson.error) {
+              errorMsg += `\n\nSpotify API Error:\n${JSON.stringify(errorJson.error, null, 2)}`;
+            }
+          } catch (e) {
+            errorMsg += `\n\nResponse: ${errorText}`;
+          }
+          
+          throw new Error(errorMsg);
+        }
+
+        const features = await featuresResponse.json();
+        console.log('✅ Audio features received:', features);
+
+        // Convert Spotify key notation to musical note
+        const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const key = features.key !== -1 ? notes[features.key] : 'Unknown';
+        const mode = features.mode === 1 ? 'Major' : 'Minor';
+
+        // Display Results
+        const modeClass = features.mode === 1 ? 'key-major' : 'key-minor';
+        resultDiv.innerHTML = `
+          <div class="success" style="text-align: center; margin-bottom: 20px;">
+            ✅ Successfully detected key!
+          </div>
+          
+          <div class="key-display ${modeClass}">
+            🎹 ${key} ${mode}
+          </div>
+          
+          <div style="text-align: center; font-size: 14px; opacity: 0.8; margin-bottom: 20px;">
+            ${track.name} by ${track.artists[0].name}
+          </div>
+          
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Tempo</div>
+              <div class="detail-value">🥁 ${Math.round(features.tempo)} BPM</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Energy</div>
+              <div class="detail-value">⚡ ${Math.round(features.energy * 100)}%</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Danceability</div>
+              <div class="detail-value">💃 ${Math.round(features.danceability * 100)}%</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Acousticness</div>
+              <div class="detail-value">🎸 ${Math.round(features.acousticness * 100)}%</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Valence (Mood)</div>
+              <div class="detail-value">😊 ${Math.round(features.valence * 100)}%</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Instrumentalness</div>
+              <div class="detail-value">🎺 ${Math.round(features.instrumentalness * 100)}%</div>
+            </div>
+          </div>
+          
+          <details style="margin-top: 20px;">
+            <summary style="cursor: pointer; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+              🔍 View Raw Data
+            </summary>
+            <pre>${JSON.stringify(features, null, 2)}</pre>
+          </details>
+        `;
+
+      } catch (error) {
+        console.error('❌ Error:', error);
+        resultDiv.innerHTML = `
+          <div class="error">
+            <strong>❌ Error:</strong> ${error.message}
+            <div style="margin-top: 10px; font-size: 12px; opacity: 0.8;">
+              Check the browser console (F12) for more details.
+            </div>
+          </div>
+        `;
+      } finally {
+        testBtn.disabled = false;
+        testBtn.textContent = '🔍 Detect Key';
+      }
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        testKeyDetection();
+      }
+    });
+
+    // Try to load credentials from Chrome storage if extension is installed
+    if (typeof chrome !== 'undefined' && chrome.storage) {
+      chrome.storage.sync.get(['spotifyClientId', 'spotifyClientSecret'], (result) => {
+        if (result.spotifyClientId) {
+          document.getElementById('clientId').value = result.spotifyClientId;
+        }
+        if (result.spotifyClientSecret) {
+          document.getElementById('clientSecret').value = result.spotifyClientSecret;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

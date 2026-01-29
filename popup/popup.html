@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChordFinder Settings</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <h1>🎸 ChordFinder</h1>
+      <p>Real-Time Guitar Chords v1.2.0</p>
+    </header>
+    
+    <main class="popup-content">
+      <!-- Engine Selection -->
+      <div class="setting-group engine-section">
+        <h3>🎛️ Audio Engine</h3>
+        <div class="engine-selector">
+          <label class="engine-option">
+            <input type="radio" name="engine" value="custom" checked>
+            <div class="engine-card">
+              <div class="engine-name">⚡ DENIZYENNYPOMPA</div>
+              <div class="engine-desc">Fast & lightweight</div>
+              <div class="engine-stats">5KB • 24 chords</div>
+            </div>
+          </label>
+          
+          <label class="engine-option">
+            <input type="radio" name="engine" value="meyda">
+            <div class="engine-card">
+              <div class="engine-name">🎵 Meyda</div>
+              <div class="engine-desc">Balanced performance</div>
+              <div class="engine-stats">45KB • 50+ chords</div>
+            </div>
+          </label>
+          
+          <label class="engine-option">
+            <input type="radio" name="engine" value="essentia">
+            <div class="engine-card">
+              <div class="engine-name">🔬 Essentia.js</div>
+              <div class="engine-desc">Best accuracy</div>
+              <div class="engine-stats">2MB • 100+ chords</div>
+            </div>
+          </label>
+        </div>
+        <button id="apply-engine" class="btn-primary">Apply Engine</button>
+      </div>
+      
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="enable-extension" checked>
+          <span class="checkmark"></span>
+          Enable ChordFinder
+        </label>
+      </div>
+      
+      <div class="setting-group">
+        <label for="overlay-position">Overlay Position:</label>
+        <select id="overlay-position" class="setting-select">
+          <option value="bottom-right">Bottom Right</option>
+          <option value="bottom-left">Bottom Left</option>
+          <option value="top-right">Top Right</option>
+          <option value="top-left">Top Left</option>
+        </select>
+      </div>
+      
+      <div class="setting-group">
+        <label for="chord-size">Chord Size:</label>
+        <select id="chord-size" class="setting-select">
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large">Large</option>
+        </select>
+      </div>
+      
+      <div class="setting-group">
+        <label class="setting-label">
+          <input type="checkbox" id="auto-detect" checked>
+          <span class="checkmark"></span>
+          Auto-detect songs
+        </label>
+      </div>
+    </main>
+    
+    <footer class="popup-footer">
+      <button id="save-settings" class="btn-primary">Save Settings</button>
+      <div class="status-message" id="status-message"></div>
+    </footer>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

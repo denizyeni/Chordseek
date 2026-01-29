@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spotify API Diagnostic Test</title>
+  <style>
+    body {
+      font-family: monospace;
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #1a1a1a;
+      color: #00ff00;
+    }
+    .container {
+      background: #000;
+      padding: 20px;
+      border: 2px solid #00ff00;
+      border-radius: 10px;
+    }
+    h1 { color: #00ffff; }
+    .step { margin: 20px 0; padding: 15px; background: #111; border-left: 4px solid #00ff00; }
+    .success { color: #00ff00; }
+    .error { color: #ff0000; }
+    .warning { color: #ffff00; }
+    .info { color: #00ffff; }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      background: #222;
+      color: #00ff00;
+      border: 1px solid #00ff00;
+      border-radius: 5px;
+      font-family: monospace;
+    }
+    button { cursor: pointer; }
+    button:hover { background: #333; }
+    pre {
+      background: #0a0a0a;
+      padding: 15px;
+      border: 1px solid #333;
+      border-radius: 5px;
+      overflow-x: auto;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .endpoint-test {
+      margin: 10px 0;
+      padding: 10px;
+      background: #0a0a0a;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔬 Spotify API Diagnostic Test</h1>
+    <p class="info">This will test ALL Spotify endpoints to diagnose the 403 issue</p>
+
+    <div class="step">
+      <h3>Step 1: Enter Credentials</h3>
+      <input type="text" id="clientId" placeholder="Client ID" style="width: 400px;">
+      <input type="password" id="clientSecret" placeholder="Client Secret" style="width: 400px;">
+      <button onclick="runFullDiagnostic()">🚀 Run Full Diagnostic</button>
+    </div>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    let outputDiv;
+
+    function log(message, type = 'info') {
+      const colors = {
+        success: '#00ff00',
+        error: '#ff0000',
+        warning: '#ffff00',
+        info: '#00ffff'
+      };
+      const line = document.createElement('div');
+      line.style.color = colors[type] || colors.info;
+      line.innerHTML = message;
+      outputDiv.appendChild(line);
+      console.log(message.replace(/<[^>]*>/g, '')); // Log to console too
+    }
+
+    async function runFullDiagnostic() {
+      const clientId = document.getElementById('clientId').value.trim();
+      const clientSecret = document.getElementById('clientSecret').value.trim();
+
+      if (!clientId || !clientSecret) {
+        alert('Please enter both Client ID and Client Secret');
+        return;
+      }
+
+      outputDiv = document.getElementById('output');
+      outputDiv.innerHTML = '<div class="step"><h3>🔍 Running Diagnostic...</h3></div>';
+
+      try {
+        // TEST 1: Get Access Token
+        log('<br><strong>═══════════════════════════════════════════════</strong>', 'info');
+        log('<strong>TEST 1: Authentication</strong>', 'info');
+        log('═══════════════════════════════════════════════', 'info');
+        
+        const authString = btoa(`${clientId}:${clientSecret}`);
+        log(`Authorization: Basic ${authString.substring(0, 30)}...`, 'info');
+
+        const tokenResponse = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Basic ${authString}`,
+            'Content-Type': 'application/x-www-form-urlencoded'
+          },
+          body: 'grant_type=client_credentials'
+        });
+
+        log(`Response Status: ${tokenResponse.status} ${tokenResponse.statusText}`, 
+          tokenResponse.ok ? 'success' : 'error');
+
+        if (!tokenResponse.ok) {
+          const errorText = await tokenResponse.text();
+          log(`Error: ${errorText}`, 'error');
+          throw new Error('Authentication failed');
+        }
+
+        const tokenData = await tokenResponse.json();
+        const accessToken = tokenData.access_token;
+        
+        log('✅ Access Token Obtained', 'success');
+        log(`Token: ${accessToken.substring(0, 50)}...`, 'info');
+        log(`Expires In: ${tokenData.expires_in} seconds`, 'info');
+        log(`Token Type: ${tokenData.token_type}`, 'info');
+
+        // TEST 2: Search API
+        log('<br><strong>═══════════════════════════════════════════════</strong>', 'info');
+        log('<strong>TEST 2: Search API (/v1/search)</strong>', 'info');
+        log('═══════════════════════════════════════════════', 'info');
+
+        const searchUrl = 'https://api.spotify.com/v1/search?q=track:Hey%20Jude%20artist:The%20Beatles&type=track&limit=1';
+        log(`URL: ${searchUrl}`, 'info');
+
+        const searchResponse = await fetch(searchUrl, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Accept': 'application/json'
+          }
+        });
+
+        log(`Response Status: ${searchResponse.status} ${searchResponse.statusText}`, 
+          searchResponse.ok ? 'success' : 'error');
+
+        if (!searchResponse.ok) {
+          const errorText = await searchResponse.text();
+          log(`Error: ${errorText}`, 'error');
+          throw new Error('Search failed');
+        }
+
+        const searchData = await searchResponse.json();
+        const track = searchData.tracks.items[0];
+        
+        log('✅ Track Found', 'success');
+        log(`Track ID: ${track.id}`, 'info');
+        log(`Track Name: ${track.name}`, 'info');
+        log(`Artist: ${track.artists[0].name}`, 'info');
+        log(`Album: ${track.album.name}`, 'info');
+
+        // TEST 3: Track Details API
+        log('<br><strong>═══════════════════════════════════════════════</strong>', 'info');
+        log('<strong>TEST 3: Track Details (/v1/tracks/{id})</strong>', 'info');
+        log('═══════════════════════════════════════════════', 'info');
+
+        const trackUrl = `https://api.spotify.com/v1/tracks/${track.id}`;
+        log(`URL: ${trackUrl}`, 'info');
+
+        const trackResponse = await fetch(trackUrl, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Accept': 'application/json'
+          }
+        });
+
+        log(`Response Status: ${trackResponse.status} ${trackResponse.statusText}`, 
+          trackResponse.ok ? 'success' : 'error');
+
+        if (trackResponse.ok) {
+          log('✅ Track Details Retrieved', 'success');
+        } else {
+          const errorText = await trackResponse.text();
+          log(`⚠️ Track Details Failed: ${errorText}`, 'warning');
+        }
+
+        // TEST 4: Audio Features API (THE PROBLEMATIC ONE)
+        log('<br><strong>═══════════════════════════════════════════════</strong>', 'info');
+        log('<strong>TEST 4: Audio Features (/v1/audio-features/{id})</strong>', 'info');
+        log('═══════════════════════════════════════════════', 'info');
+
+        const featuresUrl = `https://api.spotify.com/v1/audio-features/${track.id}`;
+        log(`URL: ${featuresUrl}`, 'info');
+
+        const featuresResponse = await fetch(featuresUrl, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`,
+            'Accept': 'application/json'
+          }
+        });
+
+        log(`Response Status: ${featuresResponse.status} ${featuresResponse.statusText}`, 
+          featuresResponse.ok ? 'success' : 'error');
+        
+        const featuresText = await featuresResponse.text();
+
+        if (featuresResponse.ok) {
+          const features = JSON.parse(featuresText);
+          log('✅ Audio Features Retrieved Successfully!', 'success');
+          log('<pre>' + JSON.stringify(features, null, 2) + '</pre>', 'success');
+        } else {
+          log('❌ AUDIO FEATURES FAILED - This is the issue!', 'error');
+          log(`Status: ${featuresResponse.status}`, 'error');
+          log(`Response: ${featuresText}`, 'error');
+          
+          // Parse error
+          try {
+            const errorJson = JSON.parse(featuresText);
+            log('<strong>Error Details:</strong>', 'error');
+            log('<pre>' + JSON.stringify(errorJson, null, 2) + '</pre>', 'error');
+          } catch (e) {
+            log(`Raw Error: ${featuresText}`, 'error');
+          }
+
+          // DIAGNOSTIC: Try different approaches
+          log('<br><strong>🔬 DIAGNOSTIC MODE - Testing Alternatives...</strong>', 'warning');
+
+          // Try with different headers
+          log('<br>Attempt 1: Without Accept header', 'warning');
+          const alt1 = await fetch(featuresUrl, {
+            headers: { 'Authorization': `Bearer ${accessToken}` }
+          });
+          log(`Result: ${alt1.status}`, alt1.ok ? 'success' : 'error');
+
+          // Try audio-analysis endpoint instead
+          log('<br>Attempt 2: Audio Analysis endpoint (/v1/audio-analysis/{id})', 'warning');
+          const analysisUrl = `https://api.spotify.com/v1/audio-analysis/${track.id}`;
+          const alt2 = await fetch(analysisUrl, {
+            headers: { 'Authorization': `Bearer ${accessToken}` }
+          });
+          log(`Result: ${alt2.status}`, alt2.ok ? 'success' : 'error');
+          if (alt2.ok) {
+            const analysisData = await alt2.json();
+            if (analysisData.track && analysisData.track.key !== undefined) {
+              const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+              log(`✅ KEY FOUND via audio-analysis: ${notes[analysisData.track.key]} ${analysisData.track.mode === 1 ? 'Major' : 'Minor'}`, 'success');
+              log(`Tempo: ${analysisData.track.tempo} BPM`, 'success');
+            }
+          }
+        }
+
+        // SUMMARY
+        log('<br><strong>═══════════════════════════════════════════════</strong>', 'info');
+        log('<strong>📊 DIAGNOSTIC SUMMARY</strong>', 'info');
+        log('═══════════════════════════════════════════════', 'info');
+        log('Authentication: ✅ Working', 'success');
+        log('Search API: ✅ Working', 'success');
+        log(`Audio Features: ${featuresResponse.ok ? '✅ Working' : '❌ FAILING (403)'}`, 
+          featuresResponse.ok ? 'success' : 'error');
+
+        if (!featuresResponse.ok) {
+          log('<br><strong>🔧 POSSIBLE SOLUTIONS:</strong>', 'warning');
+          log('1. Your Spotify app might be in Development Mode', 'warning');
+          log('   → Go to https://developer.spotify.com/dashboard', 'warning');
+          log('   → Click on your app', 'warning');
+          log('   → Check "Settings" - is it in Development Mode?', 'warning');
+          log('   → Some endpoints are restricted in Development Mode', 'warning');
+          log('<br>2. Try using the /audio-analysis endpoint instead', 'warning');
+          log('   → It provides the same key/tempo data', 'warning');
+          log('   → Might have different permissions', 'warning');
+          log('<br>3. Request Extended Quota Mode from Spotify', 'warning');
+          log('   → Some features require quota extension approval', 'warning');
+        }
+
+      } catch (error) {
+        log(`<br><strong>💥 FATAL ERROR: ${error.message}</strong>`, 'error');
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
